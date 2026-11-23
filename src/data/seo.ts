@@ -1,5 +1,5 @@
 export type Language = 'es' | 'en' | 'zh';
-export type PageKind = 'home' | 'location' | 'privacy';
+export type PageKind = 'home' | 'location' | 'privacy' | 'longStay';
 
 export const siteUrl = 'https://www.businesssuitessg.com';
 export const languages = ['es', 'en', 'zh'] as const;
@@ -8,6 +8,7 @@ export const pagePaths: Record<PageKind, Record<Language, string>> = {
   home: { es: '/', en: '/en/', zh: '/zh/' },
   location: { es: '/ubicacion/', en: '/en/location/', zh: '/zh/location/' },
   privacy: { es: '/privacy-policy/', en: '/en/privacy-policy/', zh: '/zh/privacy-policy/' },
+  longStay: { es: '/estancias-semanales-mensuales/', en: '/en/weekly-monthly-stays/', zh: '/zh/extended-stays/' },
 };
 export const absoluteUrl = (path: string) => new URL(path, `${siteUrl}/`).href;
 export const mapsUrl = 'https://maps.app.goo.gl/xLqonEeihBtLZRte7';

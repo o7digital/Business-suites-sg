@@ -19,7 +19,7 @@ npm run dev
 npm run build
 ```
 
-The three hotel pages, three location guides and three privacy notices are prerendered. The Vercel adapter additionally builds the server-only `/api/events-calendar`, `/api/olivia/status`, `/api/olivia/session` and `/api/olivia/chat` routes in `.vercel/output/`. The hotel pages work without an AI credential; Olivia requires the server-only `OLIVIA_GATEWAY_KEY` environment variable. `npm run dev` serves the local preview.
+The three hotel pages, three location guides, three long-stay guides and three privacy notices are prerendered. The Vercel adapter additionally builds the server-only `/api/events-calendar`, `/api/olivia/status`, `/api/olivia/session` and `/api/olivia/chat` routes in `.vercel/output/`. The hotel pages work without an AI credential; Olivia requires the server-only `OLIVIA_GATEWAY_KEY` environment variable. `npm run dev` serves the local preview.
 
 ## Files
 
@@ -69,7 +69,15 @@ Firefox verification covered all three languages at 1440, 1366, 1341, 1340, 1024
 
 ## Measurement tag
 
-All nine hotel/location/privacy pages use the shared `GoogleAnalytics.astro` component to load the supplied Google Tag Manager container `GTM-5XBP7Q9H`, with the asynchronous `gtm.js` snippet and `dataLayer` / `gtag('js', new Date())` initialization. The earlier direct GA4 loader and measurement configuration have been removed. The three privacy notices describe measurement tags managed through Google Tag Manager.
+All twelve pages use the shared `GoogleAnalytics.astro` component. Only production builds load the supplied Google Tag Manager container `GTM-5XBP7Q9H`; local and preview builds do not send analytics. The data layer and the `gtm.js` startup event are initialized before loading the asynchronous container. The existing container configures GA4 destination `G-KTN5Z1HN2V`; there is no second direct GA4 loader or configuration.
+
+Production reports include `booking_handoff` for links to SG’s Cloudbeds engine and valid date-form submissions, `contact_click` for phone/email links, and `generate_lead` only after Formspree confirms a successful submission. Booking handoffs are intentions, not confirmed bookings or revenue. No contact field contents, guest messages or booking dates are added to these custom events. Their context includes `page_language`, `page_path`, `method` and, for booking links, `suite_id`. Custom event emission respects browser Do Not Track and Global Privacy Control.
+
+The self-hosted `web-vitals` library reports supported CLS, INP, LCP, FCP and TTFB metrics through the existing GA4 tag. `metric_value` contains the raw value (CLS is unitless; other values are milliseconds); `value` is the rounded delta, with CLS multiplied by 1000. Metrics include an ID and rating. No synthetic score is substituted when a browser does not support a metric.
+
+In GA4, use Realtime/DebugView to verify events, then compare the Organic Search channel by landing page and language. Register event-scoped dimensions `page_language`, `method`, `suite_id`, `metric_id` and `metric_rating`, and a custom metric `metric_value` if needed for explorations. Mark `generate_lead` as a key event in GA4 if the reporting owner wants it counted as a conversion. These account settings and historical GA4 reports require access to the Analytics property and have not been changed from this repository. Search Console remains the source for actual Google queries, clicks, impressions and positions.
+
+On November 22, 2026, GSC Wizard refused reads with `subscription_required`; its trial has ended or its subscription is inactive. Vercel’s historical Speed Insights query also returned `payment_required`, and the public PageSpeed API returned HTTP 429. No historical ranking or Core Web Vitals figures are inferred from those failures. The new GA4 measurements do not depend on either paid service. The three privacy notices already describe measurement tags managed through Google Tag Manager.
 
 ## Privacy notice
 
@@ -87,7 +95,7 @@ The hotel, privacy and location pages share canonical URLs on `https://www.busin
 
 Indexing depends only on the deployment environment: `VERCEL_ENV=production` emits `index, follow`, regardless of the source branch. Preview, local and unknown environments emit `noindex, follow`. Vercel also protects preview deployments with its own indexing headers. A release needs a fresh production build; do not assign production domains directly to an unchanged preview build.
 
-The nine canonical pages are listed in `/sitemap.xml`, including reciprocal language alternates. `/robots.txt` allows public content and excludes `/api/` from crawling. Submission to Search Console is separate from publishing these files and has not been performed.
+The twelve canonical pages are listed in `/sitemap.xml`, including reciprocal language alternates. `/robots.txt` allows public content and excludes `/api/` from crawling. Submission to Search Console is separate from publishing these files and has not been performed.
 
 The location guides are `/ubicacion/`, `/en/location/` and `/zh/location/`. They cover Colonia Cuauhtémoc, Río Nazas 138, Paseo de la Reforma, the Angel of Independence, and the Mexican Stock Exchange / Zona Rosa. Exactly 25 distinct search phrases per language appear as footer links to the relevant guide section. Geographic wording places the property on Río Nazas in Colonia Cuauhtémoc and describes nearby landmarks without inventing walking times. The phrases are editorial targets, not measured search volumes.
 
@@ -106,11 +114,21 @@ VERCEL_ENV=production VERCEL_GIT_COMMIT_REF=dev npm run build
 python3 scripts/verify-seo.py --production
 ```
 
-The rendered-output check covers all nine pages, canonical and language URLs, schema, the 25 keyword links per page, local link targets, WebP images and responsive variants, sitemap and robots.txt.
+The rendered-output check covers all twelve pages, canonical and language URLs, schema, the 25 keyword links per page, local link targets, WebP images and responsive variants, sitemap and robots.txt.
 
 The November 15, 2026 indexing fix removes the old branch restriction, which incorrectly kept production releases from `dev` in `noindex`. Regression checks build the actual nine pages with a production environment and `dev` source branch, then rebuild in preview mode to verify that preview pages remain excluded.
 
 Validated on November 14, 2026: 17 Node tests; rendered-output checks for production and preview indexing; Firefox at actual viewports of 1440, 768, 390 and 320 px on all nine pages. Suite tabs, twelve room-gallery photos, hero controls, mobile navigation and section-preserving language switches passed without JavaScript page errors. Full-width WebP counterparts of the twelve unique hotel photos referenced in the homepage HTML total 1,165,344 bytes, compared with 3,666,286 bytes for the source JPEGs (68.2% less); responsive variants are also emitted. The tall mobile hero deliberately selects sufficient source resolution for its cover crop.
+
+## Weekly/monthly stays and mobile loading
+
+The November 22, 2026 changes on `dev` add `/estancias-semanales-mensuales/`, `/en/weekly-monthly-stays/` and `/zh/extended-stays/`. Each guide explains weekly/monthly enquiries, verified amenities, location, practical policies and FAQs. Prices, discounts and availability are confirmed with the hotel. The homepages link to the guide from the extended-stay feature; all three routes have reciprocal language alternates, canonical URLs, metadata and sitemap entries.
+
+The footer component, its styles and the existing 25 keyword links per language are unchanged.
+
+Only the first hero photo has an active image source on initial load. Subsequent images live in templates with `data-src`/`data-srcset`; both source attributes are deferred because Firefox can preload a `srcset` even inside a template. The controls materialize and decode a photo before making it visible. Rapid clicks retain the last requested slide. The existing full-resolution mobile cover crop is preserved.
+
+Firefox checks at 1440, 768, 390 and 320 px covered the three homepages and three new guides, language routes, FAQ controls, room selection, gallery handoffs and valid/invalid date forms. Mocked Formspree success/failure responses verified that only a confirmed success emits `generate_lead`; no message or reservation was sent. GA4 collection requests were intercepted to verify the actual event payloads without recording QA conversions. At 390 × 844, the initial hero image payload fell from 378,950 to 100,020 bytes (73.6% less); this is an image-transfer comparison, not a Lighthouse score or field-data result.
 
 ## Validation
 

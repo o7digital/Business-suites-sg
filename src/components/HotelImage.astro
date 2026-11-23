@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { HTMLAttributes } from 'astro/types';
 import { hotelPhoto } from '../lib/hotel-images';
 
@@ -7,9 +7,11 @@ interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' |
   filename: string;
   alt: string;
   sizes: string;
+  deferred?: boolean;
 }
-const { filename, alt, sizes, loading = 'lazy', ...attributes } = Astro.props;
+const { filename, alt, sizes, loading = 'lazy', deferred = false, ...attributes } = Astro.props;
 const source = hotelPhoto(filename);
 const widths = [...new Set([480, 768, 1024, 1440, 1920, source.width].filter(width => width <= source.width))].sort((a, b) => a - b);
+const delayed = deferred ? await getImage({ src: source, widths, format: 'webp', quality: 82 }) : undefined;
 ---
-<Image src={source} alt={alt} widths={widths} sizes={sizes} format="webp" quality={82} loading={loading} decoding="async" {...attributes} />
+{delayed ? <img data-src={delayed.src} data-srcset={delayed.srcSet.attribute} alt={alt} sizes={sizes} width={source.width} height={source.height} loading={loading} decoding="async" {...attributes} /> : <Image src={source} alt={alt} widths={widths} sizes={sizes} format="webp" quality={82} loading={loading} decoding="async" {...attributes} />}

@@ -21,10 +21,28 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
  }), {threshold: .1});
  $$('.reveal').forEach(el=>observer.observe(el));
 }
-const heroSlides = $$('.hero-slide');
+// Inert templates keep later photos out of the initial network request queue.
+const heroSlides = $$<HTMLImageElement | HTMLTemplateElement>('.hero-slides > .hero-slide, .hero-slides > template');
 let heroIndex = 0;
-function showHero(next: number) {
+let heroRequest = 0;
+async function showHero(next: number) {
  heroIndex = (next + heroSlides.length) % heroSlides.length;
+ const index = heroIndex;
+ const request = ++heroRequest;
+ let slide = heroSlides[index];
+ if (slide instanceof HTMLTemplateElement) {
+  const image = slide.content.querySelector('img')!.cloneNode(true) as HTMLImageElement;
+  image.srcset = image.dataset.srcset!;
+  image.src = image.dataset.src!;
+  delete image.dataset.srcset;
+  delete image.dataset.src;
+  slide.replaceWith(image);
+  heroSlides[index] = image;
+  slide = image;
+ }
+ // Keep the current photo visible until the next one has decoded.
+ try { await slide.decode(); } catch { return; }
+ if (request !== heroRequest) return;
  heroSlides.forEach((el,i)=>el.classList.toggle('active',i===heroIndex));
  $('#slide-number').textContent=String(heroIndex+1).padStart(2,'0');
 }

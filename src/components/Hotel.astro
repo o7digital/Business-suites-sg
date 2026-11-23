@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '../styles/header.css';
 import '../styles/readability.css';
 import '../styles/chinese.css';
+import '../styles/long-stays.css';
 import { rooms as sourceRooms } from '../data/rooms';
 import { hotelText, chineseRooms, chineseFeatures } from '../data/hotel-zh';
 import EventsAgenda from './EventsAgenda.astro';
@@ -15,6 +16,7 @@ import SeoHead from './SeoHead.astro';
 import HotelImage from './HotelImage.astro';
 import { fullHotelPhoto } from '../lib/hotel-images';
 import { homeSeo, hotelSchema, pagePaths, type Language } from '../data/seo';
+import { longStayCopy } from '../data/long-stays';
 interface Props { lang?: Language; }
 const { lang = 'es' } = Astro.props;
 const en = lang === 'en';
@@ -73,7 +75,11 @@ const faqs = [
  </header>
  <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-   <div class="hero-slides" aria-hidden="true"><HotelImage filename="negra-bedroom.jpg" class="hero-slide active" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="high"/><HotelImage filename="negra-kitchen.jpg" class="hero-slide" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="low"/><HotelImage filename="naranja-kitchen.jpg" class="hero-slide" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="low"/></div>
+   <div class="hero-slides" aria-hidden="true">
+    <HotelImage filename="negra-bedroom.jpg" class="hero-slide active" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="high"/>
+    <template data-hero-slide><HotelImage filename="negra-kitchen.jpg" class="hero-slide" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="low" deferred/></template>
+    <template data-hero-slide><HotelImage filename="naranja-kitchen.jpg" class="hero-slide" alt="" sizes="(max-width: 850px) 1600px, 100vw" loading="eager" fetchpriority="low" deferred/></template>
+   </div>
    <div class="hero-shade"></div>
    <div class="hero-topline"><span class="tiny-star">✧</span><span>RÍO NAZAS 138 · CUAUHTÉMOC · CDMX</span><span class="tiny-star">✧</span></div>
    <div class="hero-content"><p class="eyebrow">{t('UNA FORMA DISTINTA DE HABITAR LA CIUDAD','A DIFFERENT WAY TO STAY IN THE CITY')}</p><h1 id="hero-title">{t('Suites cerca de','Your suite near')}<br/><em>{t('Reforma.','Reforma.')}</em></h1><p class="hero-description">{t('Con cocina, en colonia Cuauhtémoc. Río Nazas 138, Ciudad de México.','With a kitchen, in Colonia Cuauhtémoc. Río Nazas 138, Mexico City.')}</p><a class="hero-explore" href="#suites">{t('Encuentra tu suite','Find your suite')}<span>↗</span></a></div>
@@ -110,7 +116,7 @@ const faqs = [
   </section>
   <section class="living-section">
    <div class="living-top section-space"><div class="section-kicker"><span>03 / {t('A TU RITMO','AT YOUR PACE')}</span><span class="line"></span><span>{t('LA VIDA, BIEN VIVIDA','LIFE, WELL LIVED')}</span></div><div class="section-heading reveal"><h2>{t('El lujo de tener','The luxury of')}<br/><em>{t('tu propio ritmo.','your own rhythm.')}</em></h2><p>{t('Un desayuno sin horarios. Una reunión bien preparada. Una noche que termina en tu propio espacio. Aquí, lo cotidiano se siente diferente.','Breakfast on your schedule. A well-prepared meeting. An evening that ends in your own space. Here, the everyday feels different.')}</p></div>
-    <div class="living-features"><div><span class="feature-icon">⌂</span><h3>{t('Como en casa','Feel at home')}</h3><p>{t('Cocina en cada suite, sala y cama queen. La libertad de organizar tu día.','A kitchen in every suite, a living area and a queen bed. The freedom to make each day your own.')}</p></div><div><span class="feature-icon">⌁</span><h3>{t('Conecta a tu manera','Stay connected')}</h3><p>{t('Wi-Fi para tu trabajo y tus planes. Espacio para concentrarte y para desconectar.','Wi-Fi for work and all your plans. Space to focus, and room to switch off.')}</p></div><div><span class="feature-icon">✧</span><h3>{t('El cuidado se nota','Thoughtfully cared for')}</h3><p>{t('Limpieza diaria, atención personal y vigilancia nocturna durante tu estancia.','Daily cleaning, personal attention and night security during your stay.')}</p></div><div><span class="feature-icon">∞</span><h3>{t('Quédate un poco más','Stay a little longer')}</h3><p>{t('Tarifas especiales para estancias semanales y mensuales. Pregunta por tu próxima temporada.','Special rates for weekly and monthly stays. Ask us about your next chapter.')}</p></div></div>
+    <div class="living-features"><div><span class="feature-icon">⌂</span><h3>{t('Como en casa','Feel at home')}</h3><p>{t('Cocina en cada suite, sala y cama queen. La libertad de organizar tu día.','A kitchen in every suite, a living area and a queen bed. The freedom to make each day your own.')}</p></div><div><span class="feature-icon">⌁</span><h3>{t('Conecta a tu manera','Stay connected')}</h3><p>{t('Wi-Fi para tu trabajo y tus planes. Espacio para concentrarte y para desconectar.','Wi-Fi for work and all your plans. Space to focus, and room to switch off.')}</p></div><div><span class="feature-icon">✧</span><h3>{t('El cuidado se nota','Thoughtfully cared for')}</h3><p>{t('Limpieza diaria, atención personal y vigilancia nocturna durante tu estancia.','Daily cleaning, personal attention and night security during your stay.')}</p></div><div><span class="feature-icon">∞</span><h3>{t('Quédate un poco más','Stay a little longer')}</h3><p>{t('Tarifas especiales para estancias semanales y mensuales. Pregunta por tu próxima temporada.','Special rates for weekly and monthly stays. Ask us about your next chapter.')}</p><a class="stay-page-link" href={pagePaths.longStay[lang]}>{longStayCopy[lang].label}</a></div></div>
    </div>
    <div class="slow-banner"><HotelImage filename="negra-kitchen.jpg" sizes="100vw" alt={t('Cocina y barra de desayuno de la suite Negra','Kitchen and breakfast bar in Suite Negra')} loading="lazy"/><div><span class="eyebrow">{t('TUS MAÑANAS. TUS PLANES. TU ESPACIO.','YOUR MORNINGS. YOUR PLANS. YOUR SPACE.')}</span><p>{t('No sólo visites la ciudad.','Don’t just visit the city.')}<br/><em>{t('Habítala.','Make it yours.')}</em></p><a href="#reservar" class="outline-button">{t('Empieza tu estancia','Begin your stay')}<span>↗</span></a></div></div>
   </section>

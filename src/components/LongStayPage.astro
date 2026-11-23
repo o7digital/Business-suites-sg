@@ -1,0 +1,63 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import '../styles/header.css';
+import '../styles/readability.css';
+import '../styles/chinese.css';
+import '../styles/location.css';
+import '../styles/long-stays.css';
+import { longStayCopy } from '../data/long-stays';
+import { pagePaths, languages, htmlLanguage, hotelSchema, type Language } from '../data/seo';
+import { fullHotelPhoto } from '../lib/hotel-images';
+import HotelImage from './HotelImage.astro';
+import SeoHead from './SeoHead.astro';
+import GoogleAnalytics from './GoogleAnalytics.astro';
+import Footer from './Footer.astro';
+import Olivia from './Olivia.astro';
+interface Props { lang: Language; }
+const { lang } = Astro.props;
+const copy = longStayCopy[lang];
+const home = pagePaths.home[lang];
+const photo = await fullHotelPhoto('negra-kitchen.jpg');
+const booking = `https://hotels.cloudbeds.com/${lang === 'es' ? 'es' : 'en'}/reservation/Z2jMb3/?currency=mxn`;
+---
+<!doctype html>
+<html lang={htmlLanguage[lang]}>
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#402c31" />
+  <GoogleAnalytics />
+  <SeoHead lang={lang} page="longStay" title={copy.title} description={copy.description} structuredData={hotelSchema(lang, photo.src)} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+ </head>
+ <body class="location-page long-stay-page">
+  <a class="skip-link" href="#main">{copy.label}</a>
+  <header class="site-header location-header">
+   <a class="brand" href={home} aria-label={copy.home}><span class="monogram">SG<span class="monogram-dot">.</span></span><span class="brand-name">BUSINESS SUITES<span>{lang === 'zh' ? '墨西哥城' : lang === 'en' ? 'MEXICO CITY' : 'CIUDAD DE MÉXICO'}</span></span></a>
+   <nav class="desktop-nav" aria-label={copy.home}><a href={home}>{copy.home}</a></nav>
+   <nav class="hotel-languages" aria-label="ES / EN / 中文">
+    {languages.map(language => <a class="language" href={pagePaths.longStay[language]} lang={htmlLanguage[language]} aria-label={{ es: 'Español', en: 'English', zh: '简体中文' }[language]} aria-current={lang === language ? 'page' : undefined}>{{ es: 'ES', en: 'EN', zh: '中文' }[language]}</a>)}
+   </nav>
+  </header>
+  <main id="main" tabindex="-1">
+   <section class="location-hero">
+    <div><p class="eyebrow">{copy.label}</p><h1>{copy.heading}<br/><em>{copy.emphasis}</em></h1><p>{copy.intro}</p><a class="solid-button" href={`${home}#contacto`}>{copy.enquire}</a></div>
+    <HotelImage filename="negra-kitchen.jpg" alt={copy.imageAlt} sizes="(max-width: 850px) 85vw, 40vw" loading="eager" fetchpriority="high" />
+   </section>
+   <div class="stay-content">
+    <div class="stay-articles">
+     <section><h2>{copy.weeklyTitle}</h2><p>{copy.weeklyText}</p></section>
+     <section><h2>{copy.monthlyTitle}</h2><p>{copy.monthlyText}</p></section>
+     <section><h2>{copy.amenitiesTitle}</h2><ul>{copy.amenities.map(item => <li>{item}</li>)}</ul><a class="text-link" href={`${home}#suites`}>{copy.suites}</a></section>
+     <section><h2>{copy.areaTitle}</h2><p>{copy.areaText}</p><a class="text-link" href={pagePaths.location[lang]}>{copy.location}</a></section>
+     <section><h2>{copy.practicalTitle}</h2><ul>{copy.practical.map(item => <li>{item}</li>)}</ul></section>
+    </div>
+    <aside class="stay-enquiry"><p class="eyebrow">BUSINESS SUITES SG</p><h2>{copy.contactTitle}</h2><p>{copy.contactText}</p><a class="solid-button" href={`${home}#contacto`}>{copy.enquire}</a><a class="text-link" href="tel:+525536668535">+52 55 3666 8535</a><a class="text-link" href="mailto:contacto@businesssuitessg.com">contacto@businesssuitessg.com</a><a class="text-link" href={booking} target="_blank" rel="noopener">{copy.book}</a></aside>
+   </div>
+   <section class="stay-faq"><h2>{copy.faqTitle}</h2><div class="faq-list">{copy.faqs.map(([question,answer]) => <details><summary>{question}<span class="plus">+</span></summary><p>{answer}</p></details>)}</div></section>
+  </main>
+  <Footer lang={lang} />
+  <Olivia lang={lang} />
+ </body>
+</html>

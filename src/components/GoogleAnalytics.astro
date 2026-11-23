@@ -1,7 +1,11 @@
-<!-- Google Tag Manager -->
-<script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-5XBP7Q9H"></script>
-<script is:inline>
+---
+const enabled = process.env.VERCEL_ENV === 'production';
+---
+{enabled && <script is:inline>
  window.dataLayer = window.dataLayer || [];
  function gtag(){dataLayer.push(arguments);}
+ window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
  gtag('js', new Date());
-</script>
+</script>}
+{enabled && <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-5XBP7Q9H"></script>}
+<script>import '../scripts/measurement';</script>

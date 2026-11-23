@@ -37,7 +37,7 @@ test('each language has 25 distinct local searches and complete content for thei
 
 test('canonical URLs and hotel identity use the public SG domain in every language', () => {
   const urls = Object.values(pagePaths).flatMap(paths => languages.map(language => absoluteUrl(paths[language])));
-  assert.equal(new Set(urls).size, 9);
+  assert.equal(new Set(urls).size, 12);
   assert.ok(urls.every(url => url.startsWith('https://www.businesssuitessg.com/') && url.endsWith('/')));
   for (const language of languages) {
     const hotel = hotelSchema(language, '/_astro/suite.webp');

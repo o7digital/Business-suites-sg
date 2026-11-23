@@ -13,7 +13,8 @@ args = parser.parse_args()
 root = Path(args.directory)
 origin = 'https://www.businesssuitessg.com'
 families = [('/', '/en/', '/zh/'), ('/ubicacion/', '/en/location/', '/zh/location/'),
-            ('/privacy-policy/', '/en/privacy-policy/', '/zh/privacy-policy/')]
+            ('/privacy-policy/', '/en/privacy-policy/', '/zh/privacy-policy/'),
+            ('/estancias-semanales-mensuales/', '/en/weekly-monthly-stays/', '/zh/extended-stays/')]
 routes = [route for family in families for route in family]
 
 
@@ -75,6 +76,8 @@ for family in families:
         assert metadata['robots'] == ('index, follow' if args.production else 'noindex, follow'), route
         assert metadata['description'] and metadata['og:title'] and urlsplit(metadata['og:image']).path.endswith('.webp'), route
         assert metadata['og:url'] == origin + route, route
+        analytics = [script for script in page.elements('script') if 'googletagmanager.com/gtm.js?' in script.get('src', '')]
+        assert len(analytics) == (1 if args.production else 0), f'{route}: measurement must be production-only'
         check_link(route, metadata['og:image'])
         links = page.elements('link')
         assert [link['href'] for link in links if link.get('rel') == 'canonical'] == [origin + route], route
@@ -82,6 +85,12 @@ for family in families:
         assert alternates == dict(zip(('es', 'en', 'zh-Hans', 'x-default'), [origin + p for p in (*family, family[0])])), route
         keyword_links = [link for link in page.elements('a') if any(link.get('href', '').startswith(path + '#') for path in families[1])]
         assert len(keyword_links) == 25, f'{route}: expected 25 keyword links'
+        if route in families[0]:
+            hero = [image for image in page.elements('img') if 'hero-slide' in image.get('class', '').split()]
+            assert len(hero) == 3 and sum('src' in image for image in hero) == 1, f'{route}: only the first hero image may load initially'
+            assert hero[0]['fetchpriority'] == 'high', route
+            assert all('srcset' not in image and image.get('data-srcset') for image in hero[1:]), f'{route}: deferred photos must not preload responsive variants'
+            assert any(link.get('href') == families[3][family.index(route)] for link in page.elements('a')), f'{route}: missing long-stay link'
         for tag, attrs in page.tags:
             if tag == 'a' and attrs.get('href'):
                 check_link(route, attrs['href'])
@@ -94,13 +103,15 @@ for family in families:
                     assert urlsplit(reference).path.endswith('.webp'), reference
                     check_link(route, reference)
         for image in page.elements('img'):
-            assert urlsplit(image['src']).path.endswith('.webp'), f'{route}: unoptimized image {image["src"]}'
+            source = image.get('src', image.get('data-src', ''))
+            assert urlsplit(source).path.endswith('.webp'), f'{route}: unoptimized image {source}'
             assert int(image['width']) > 0 and int(image['height']) > 0, route
             assert 'alt' in image, route
-            check_link(route, image['src'])
-            if image['src'].startswith('/_astro/') and image.get('id') != 'lightbox-image':
-                assert image.get('sizes') and len(image.get('srcset', '').split(',')) >= 2, route
-                for candidate in image['srcset'].split(','):
+            check_link(route, source)
+            if source.startswith('/_astro/') and image.get('id') != 'lightbox-image':
+                variants = image.get('srcset', image.get('data-srcset', ''))
+                assert image.get('sizes') and len(variants.split(',')) >= 2, route
+                for candidate in variants.split(','):
                     check_link(route, candidate.strip().split()[0])
         if route not in families[2]:
             assert len(page.schema) == 1, route
@@ -118,4 +129,4 @@ for url in sitemap:
         zip(('es', 'en', 'zh-Hans', 'x-default'), [origin + path for path in (*family, family[0])]))
 robots = (root / 'robots.txt').read_text()
 assert 'Disallow: /api/' in robots and f'Sitemap: {origin}/sitemap.xml' in robots
-print('Sitemap: 9 canonical URLs and reciprocal language alternates verified; robots.txt verified')
+print(f'Sitemap: {len(routes)} canonical URLs and reciprocal language alternates verified; robots.txt verified')

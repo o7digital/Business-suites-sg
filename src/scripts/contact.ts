@@ -1,4 +1,5 @@
 import { contactCopy, type ContactLanguage } from '../data/contact';
+import { trackEvent } from '../lib/measurement';
 
 const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 if (form) {
@@ -50,6 +51,7 @@ if (form) {
       status.dataset.state = 'success';
       status.textContent = copy.success;
       success = true;
+      trackEvent('generate_lead', { method: 'contact_form' });
     } catch (error) {
       status.dataset.state = 'error';
       status.textContent = error instanceof Error && error.message === 'rate' ? copy.rate : copy.error;
