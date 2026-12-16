@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '../styles/header.css';
 import '../styles/readability.css';
 import '../styles/privacy.css';
+import BrandLogo from './BrandLogo.astro';
 import GoogleAnalytics from './GoogleAnalytics.astro';
 import Footer from './Footer.astro';
 import Olivia from './Olivia.astro';
@@ -145,7 +146,7 @@ const sections = [
  <body class="privacy-page">
   <a class="skip-link" href="#main">{t('Ir al contenido', 'Skip to content', '跳至正文')}</a>
   <header class="site-header privacy-header">
-   <a class="brand" href={home} aria-label={t('Business Suites SG — Inicio', 'Business Suites SG — Home', 'Business Suites SG — 酒店首页')}><span class="monogram">SG<span class="monogram-dot">.</span></span><span class="brand-name">BUSINESS SUITES<span>CIUDAD DE MÉXICO</span></span></a>
+   <a class="brand" href={home} aria-label={t('Business Suites SG — Inicio', 'Business Suites SG — Home', 'Business Suites SG — 酒店首页')}><BrandLogo /><span class="brand-name">BUSINESS SUITES<span>CIUDAD DE MÉXICO</span></span></a>
    <nav class="desktop-nav" aria-label={t('Navegación principal', 'Main navigation', '主导航')}><a href={home}>{t('Volver al inicio', 'Back to home', '返回酒店首页')} ↗</a></nav>
    <div class="header-actions">
     <nav class="privacy-languages" aria-label={t('Idioma del aviso', 'Notice language', '隐私声明语言')}>

@@ -5,6 +5,7 @@ import '../styles/header.css';
 import '../styles/readability.css';
 import '../styles/chinese.css';
 import '../styles/location.css';
+import BrandLogo from './BrandLogo.astro';
 import { areas, locationSeo } from '../data/location';
 import { pagePaths, languages, htmlLanguage, mapsUrl, hotelSchema, type Language } from '../data/seo';
 import { fullHotelPhoto } from '../lib/hotel-images';
@@ -33,7 +34,7 @@ const photo = await fullHotelPhoto('negra-bedroom.jpg');
  <body class="location-page">
   <a class="skip-link" href="#main">{t('Ir al contenido', 'Skip to content', '跳至正文')}</a>
   <header class="site-header location-header">
-   <a class="brand" href={home} aria-label={t('Business Suites SG — Inicio', 'Business Suites SG — Home', 'Business Suites SG — 酒店首页')}><span class="monogram">SG<span class="monogram-dot">.</span></span><span class="brand-name">BUSINESS SUITES<span>{t('CIUDAD DE MÉXICO', 'MEXICO CITY', '墨西哥城')}</span></span></a>
+   <a class="brand" href={home} aria-label={t('Business Suites SG — Inicio', 'Business Suites SG — Home', 'Business Suites SG — 酒店首页')}><BrandLogo /><span class="brand-name">BUSINESS SUITES<span>{t('CIUDAD DE MÉXICO', 'MEXICO CITY', '墨西哥城')}</span></span></a>
    <nav class="desktop-nav" aria-label={t('Navegación principal', 'Main navigation', '主导航')}><a href={home}>{t('Volver al inicio', 'Back to home', '返回酒店首页')} ↗</a></nav>
    <div class="header-actions">
     <nav class="hotel-languages" aria-label={t('Idioma del sitio', 'Website language', '网站语言')}>

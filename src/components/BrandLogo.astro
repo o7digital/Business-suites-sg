@@ -1,0 +1,28 @@
+---
+interface Props { full?: boolean; }
+const { full = false } = Astro.props;
+---
+<span class:list={['brand-logo', { 'brand-logo-full': full }]} aria-hidden="true"></span>
+
+<style>
+  .brand-logo {
+    --logo-image: url('../assets/brand/sg-crest.jpg');
+    --logo-size: 158%;
+    display: block;
+    flex: none;
+    width: clamp(56px, 6vw, 78px);
+    aspect-ratio: 6 / 5;
+    background: currentColor;
+    /* Use the JPEG's light outlines as a mask and reinforce their contrast. */
+    mask: var(--logo-image) center / var(--logo-size) auto no-repeat luminance,
+          var(--logo-image) center / var(--logo-size) auto no-repeat luminance;
+  }
+
+  .brand-logo-full {
+    --logo-image: url('../assets/brand/business-suites.jpg');
+    --logo-size: 122%;
+    width: 164px;
+    max-width: 100%;
+    aspect-ratio: 85 / 60;
+  }
+</style>

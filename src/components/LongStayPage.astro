@@ -6,6 +6,7 @@ import '../styles/readability.css';
 import '../styles/chinese.css';
 import '../styles/location.css';
 import '../styles/long-stays.css';
+import BrandLogo from './BrandLogo.astro';
 import { longStayCopy } from '../data/long-stays';
 import { pagePaths, languages, htmlLanguage, hotelSchema, type Language } from '../data/seo';
 import { fullHotelPhoto } from '../lib/hotel-images';
@@ -34,7 +35,7 @@ const booking = `https://hotels.cloudbeds.com/${lang === 'es' ? 'es' : 'en'}/res
  <body class="location-page long-stay-page">
   <a class="skip-link" href="#main">{copy.label}</a>
   <header class="site-header location-header">
-   <a class="brand" href={home} aria-label={copy.home}><span class="monogram">SG<span class="monogram-dot">.</span></span><span class="brand-name">BUSINESS SUITES<span>{lang === 'zh' ? '墨西哥城' : lang === 'en' ? 'MEXICO CITY' : 'CIUDAD DE MÉXICO'}</span></span></a>
+   <a class="brand" href={home} aria-label={copy.home}><BrandLogo /><span class="brand-name">BUSINESS SUITES<span>{lang === 'zh' ? '墨西哥城' : lang === 'en' ? 'MEXICO CITY' : 'CIUDAD DE MÉXICO'}</span></span></a>
    <nav class="desktop-nav" aria-label={copy.home}><a href={home}>{copy.home}</a></nav>
    <nav class="hotel-languages" aria-label="ES / EN / 中文">
     {languages.map(language => <a class="language" href={pagePaths.longStay[language]} lang={htmlLanguage[language]} aria-label={{ es: 'Español', en: 'English', zh: '简体中文' }[language]} aria-current={lang === language ? 'page' : undefined}>{{ es: 'ES', en: 'EN', zh: '中文' }[language]}</a>)}
